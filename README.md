@@ -17,14 +17,12 @@ operations, plus carry / zero / signed-overflow flags.
 
 ## Layout
 ```
-rtl/  alu_defs_pkg.sv   opcodes + golden reference model
-      alu.sv            DUT
+rtl/  alu_pkg.sv   opcodes + golden reference model
+      alu_rtl.sv            DUT
 tb/   alu_tb.sv         self-checking TB: directed + exhaustive (16 ops x 65,536 pairs) + random
       alu_sva.sv        assertion checker bound into the DUT (simulation only)
       alu_cov.sv        functional coverage (covergroup) bound into the DUT (simulation only)
-uvm/  alu_if.sv         interface (clocking blocks)
-      alu_uvm_pkg.sv    item, sequences, driver, monitor, scoreboard, agent, env, tests
-      alu_uvm_top.sv    UVM top
+
 docs/ test_plan.md      verification plan: features, test cases, assertions, coverage, exit criteria
       error_injection.md  8 deliberate bugs (+BUG=n) and how each is detected
 ```
@@ -32,8 +30,6 @@ docs/ test_plan.md      verification plan: features, test cases, assertions, cov
 ## Run (Vivado xsim)
 1. Design sources: `rtl/alu_defs_pkg.sv`, `rtl/alu.sv`
 2. Directed TB: add `tb/alu_tb.sv`, `tb/alu_sva.sv` and `tb/alu_cov.sv` as simulation sources, set top = `alu_tb`, run behavioral simulation.
-3. UVM: add `uvm/*.sv`, `tb/alu_sva.sv` and `tb/alu_cov.sv` as simulation sources, set top = `alu_uvm_top`, and set
-   `-L uvm` for xvlog and xelab (see steps in chat/notes). Tests: `alu_directed_test`, `alu_rand_test`.
 
 ## Error injection
 Run with `-testplusarg BUG=<1..8>` to switch on a deliberate bug; the testbench must report `BUG <n> DETECTED`.
