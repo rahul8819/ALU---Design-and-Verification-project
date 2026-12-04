@@ -1,4 +1,5 @@
-8-bit ALU — Design & Verification (SystemVerilog / UVM)
+**8-bit ALU — Design & Verification (SystemVerilog / UVM)**
+
 Parameterized combinational ALU (default 8-bit) with arithmetic, logical, shift and comparison
 operations, plus carry / zero / signed-overflow flags.
 op	name	result	flags
