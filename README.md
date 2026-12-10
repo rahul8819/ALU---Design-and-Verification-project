@@ -1,7 +1,7 @@
 # 8-bit ALU - SystemVerilog Design & Verification
 
 A parameterized (default 8-bit) combinational ALU in SystemVerilog, verified in Xilinx Vivado with a self-checking
-testbench, SystemVerilog assertions (SVA) and functional coverage. A UVM environment is planned (see Roadmap).
+testbench, a UVM environment, SystemVerilog assertions (SVA) and functional coverage.
 
 ## Operations
 
@@ -21,12 +21,12 @@ testbench, SystemVerilog assertions (SVA) and functional coverage. A UVM environ
 
 | Item | Result |
 |------|--------|
-| Vectors checked against reference model | 1,053,589 (directed + exhaustive 16 ops × 65,536 pairs + random) |
-| Testbench errors | 0 |
-| SVA assertions | 22, 0 failures |
-| Functional coverage | 100 % |
+| Plain testbench: vectors checked against reference model | 1,053,589 (directed + exhaustive 16 ops × 65,536 pairs + random), 0 errors |
+| UVM `alu_rand_test`: transactions compared by scoreboard | 3,588 (588 directed + 3,000 constrained-random), 0 errors |
+| SVA assertions | 22, 0 failures (plain and UVM runs) |
+| Functional coverage | 100 % (plain and UVM runs) |
 
-Details, waveform and coverage report: [`docs/results.md`](docs/results.md).
+Details, waveform, coverage report and UVM results: [`docs/results.md`](docs/results.md).
 
 ## Repository layout
 
@@ -38,6 +38,10 @@ tb/
   alu_tb.sv         self-checking testbench: directed + exhaustive + random
   alu_sva.sv        assertion checker, bound into the DUT (simulation only)
   alu_cov.sv        functional coverage (covergroup), bound into the DUT (simulation only)
+uvm/
+  alu_if.sv         interface with clocking blocks
+  alu_uvm_pkg.sv    transaction, sequences, driver, monitor, scoreboard, agent, env, tests
+  alu_uvm_top.sv    UVM top (clock, interface, DUT, run_test)
 docs/
   test_plan.md      verification plan: features, test cases, assertions, coverage, exit criteria
   results.md        simulation results, assertion summary, coverage report, waveform
@@ -61,6 +65,24 @@ docs/
    export_xsim_coverage -output_dir cov_report -open_html true
    ```
 
+### UVM run
+
+1. Add `uvm/alu_if.sv`, `uvm/alu_uvm_pkg.sv` and `uvm/alu_uvm_top.sv` as **simulation sources** (keep `alu_sva.sv` and `alu_cov.sv`).
+2. Enable the UVM library and select the UVM top:
+   ```tcl
+   set_property top alu_uvm_top [get_filesets sim_1]
+   set_property -name {xsim.compile.xvlog.more_options} -value {-L uvm} -objects [get_filesets sim_1]
+   set_property -name {xsim.elaborate.xelab.more_options} -value {-L uvm} -objects [get_filesets sim_1]
+   set_property -name {xsim.simulate.runtime} -value {-all} -objects [get_filesets sim_1]
+   ```
+3. Run Behavioral Simulation. The default test is `alu_rand_test` (directed sequence, then 3,000 constrained-random items).
+   To run the directed-only test:
+   ```tcl
+   set_property -name {xsim.simulate.xsim.more_options} -value {-testplusarg UVM_TESTNAME=alu_directed_test} -objects [get_filesets sim_1]
+   ```
+
 ## Roadmap
 
-- [ ] UVM environment (sequences, driver, monitor, scoreboard, agent, env, directed and random tests) in `uvm/`
+- [x] Self-checking testbench, SVA and functional coverage
+- [x] UVM environment with scoreboard, directed and constrained-random sequences (`alu_rand_test` passing)
+- [ ] Standalone run of `alu_directed_test`
