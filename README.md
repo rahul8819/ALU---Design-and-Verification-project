@@ -1,4 +1,4 @@
-# 8-bit ALU - SystemVerilog Design & Verification
+# 8-bit ALU -  Design & Verification
 
 A parameterized (default 8-bit) combinational ALU in SystemVerilog, verified in Xilinx Vivado with a self-checking
 testbench, a UVM environment, SystemVerilog assertions (SVA) and functional coverage.
