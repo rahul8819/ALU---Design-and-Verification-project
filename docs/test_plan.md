@@ -1,7 +1,8 @@
 # ALU Verification Test Plan
 
-> **Status:** the self-checking testbench, assertions and functional coverage are implemented and passing in Vivado 2024.1
-> (see [`results.md`](results.md)). The UVM environment (sections marked *UVM*) is planned and will be added in `uvm/`.
+> **Status:** the self-checking testbench, assertions, functional coverage and the UVM environment are implemented.
+> The plain testbench and `alu_rand_test` pass in Vivado 2024.1 (see [`results.md`](results.md)).
+> `alu_directed_test` has not been run as a standalone test yet.
 
 | | |
 |---|---|
@@ -38,7 +39,7 @@ power, and gate-level simulation.
 | Directed/exhaustive TB | `tb/alu_tb.sv` | Applies stimulus, compares DUT vs model, counts errors, prints PASS/FAIL |
 | Assertions | `tb/alu_sva.sv` | Property checks bound into the DUT |
 | Coverage | `tb/alu_cov.sv` | Covergroup bound into the DUT; used by the plain run and the UVM run |
-| UVM environment *(planned)* | `uvm/` | Sequences → driver → DUT → monitor → scoreboard |
+| UVM environment | `uvm/alu_uvm_pkg.sv` | Sequences → driver → DUT → monitor → scoreboard |
 
 ## 4. Test cases
 
@@ -132,5 +133,5 @@ Measured results (Vivado 2024.1 xsim), logs, waveforms and coverage report: see 
 | Run | Vectors | Errors | Assertion failures | Coverage | Status |
 |-----|---------|--------|--------------------|----------|--------|
 | `alu_tb` | 1,053,589 | 0 | 0 | 100.00 % | PASS |
-| `alu_directed_test` (UVM) | | | | | pending |
-| `alu_rand_test` (UVM) | | | | | pending |
+| `alu_directed_test` (UVM) | | | | | not run |
+| `alu_rand_test` (UVM) | 3,588 | 0 | 0 | 100.00 % | PASS |

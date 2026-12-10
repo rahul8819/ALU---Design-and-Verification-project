@@ -1,7 +1,7 @@
 # ALU Verification Results
 
 **Tool:** Xilinx Vivado 2024.1, xsim (behavioral simulation)
-**Top module:** `alu_tb` (self-checking testbench, with `alu_sva.sv` and `alu_cov.sv` bound into the DUT)
+**Top modules:** `alu_tb` (plain self-checking testbench) and `alu_uvm_top` (UVM); `alu_sva.sv` and `alu_cov.sv` are bound into the DUT in both
 **Test plan:** [`test_plan.md`](test_plan.md)
 
 ## 1. Summary
@@ -110,4 +110,32 @@ First directed vectors, one per nanosecond (`errors` stays 0, `checks` counts up
 | ALU-TC-01 to 22 (directed features, flags, unused opcodes, no X) | directed section + exhaustive sweep + assertions | PASS |
 | ALU-TC-30 exhaustive sweep (16 ops × 65,536 pairs) | `alu_tb` | PASS |
 | ALU-TC-31 random vectors (5,000) | `alu_tb` | PASS |
-| ALU-TC-32, 33 UVM directed / random tests | UVM environment | pending (UVM phase) |
+| ALU-TC-32 `alu_directed_test` as a standalone test | UVM environment | not run (its sequence is also executed inside `alu_rand_test`) |
+| ALU-TC-33 `alu_rand_test` (directed sequence + 3,000 random items) | UVM environment | PASS (section 7) |
+
+## 7. UVM results - `alu_rand_test`
+
+Top: `alu_uvm_top`, UVM 1.2 (bundled with Vivado xsim). Console capture: [`logs/alu_uvm_rand_console.log`](logs/alu_uvm_rand_console.log)
+
+| Item | Result |
+|------|--------|
+| Transactions compared by the scoreboard | 3,588 = 588 directed (12 ops × 7 corner values squared) + 3,000 constrained-random |
+| Passed / failed | 3,588 / **0** |
+| UVM report summary | `UVM_ERROR : 0`, `UVM_FATAL : 0` |
+| Assertions (`alu_sva.sv`) | 22, **0 failures** (every assertion exercised, e.g. `a_add` 288, `a_sra_sign` 275, `a_unused_ops` 165 checks) |
+| Functional coverage (`alu_cov.sv`) | **100.00 %** |
+| Simulated time | 35,985 ns |
+
+```
+UVM_INFO alu_uvm_pkg.sv(176) @ 35985000: uvm_test_top.env.scb [SCB] compared=3588  passed=3588  failed=0
+UVM_INFO alu_uvm_pkg.sv(178) @ 35985000: uvm_test_top.env.scb [SCB] *** ALU TEST PASSED ***
+[ALU_COV] functional coverage = 100.00 %
+[ALU_SVA] total assertion failures = 0
+```
+
+The random test also exercises the unused opcodes 12-15 (5 % of the random items), which the scoreboard checks against the
+reference model and `a_unused_ops` checks independently.
+
+**Coverage report note:** the HTML coverage report in section 4 is from the plain testbench run. For the UVM run, Vivado's
+`xcrg` report generator terminated with an internal exception while restoring the database, so only the coverage
+percentage printed by `alu_cov.sv` is available for the UVM run. The covergroup is the same in both runs.
