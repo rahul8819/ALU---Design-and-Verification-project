@@ -15,8 +15,6 @@ module alu_tb;
 
   int errors = 0;
   int checks = 0;
-  int bug    = 0;     // error injection select (+BUG=n); 0 = correct design
-
 
   task automatic check(input logic [7:0] ta, input logic [7:0] tb, input logic [3:0] top);
     alu_exp_t e;
@@ -33,8 +31,6 @@ module alu_tb;
   endtask
 
   initial begin
-    void'($value$plusargs("BUG=%d", bug));
-    if (bug != 0) $display("[ALU_TB] *** ERROR INJECTION ACTIVE: BUG=%0d - failures are EXPECTED ***", bug);
 
     // 1) Directed corner cases
     $display("[ALU_TB] directed corner cases");
@@ -65,11 +61,7 @@ module alu_tb;
 
     $display("--------------------------------------------------");
     $display("[ALU_TB] checks=%0d errors=%0d", checks, errors);
-    if (bug == 0)
-      $display("[ALU_TB] ==> %s", (errors == 0) ? "TEST PASSED" : "TEST FAILED");
-    else
-      $display("[ALU_TB] ==> %s", (errors != 0) ? $sformatf("BUG %0d DETECTED (testbench caught the injected bug)", bug)
-                                                : $sformatf("BUG %0d ESCAPED (testbench MISSED the injected bug)", bug));
+    $display("[ALU_TB] ==> %s", (errors == 0) ? "TEST PASSED" : "TEST FAILED");
     $display("--------------------------------------------------");
     $finish;
   end

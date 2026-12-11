@@ -4,7 +4,7 @@
 //              (SIMULATION ONLY). Used by BOTH the plain testbench and the UVM
 //              environment - add it as a simulation source in either run.
 //
-// The ALU is combinational (no clock), so the covergroup is sampled 1 ns after
+// The ALU is combinational (no clock), so the covergroup is sampled 0.5 ns after
 // any input change, when the outputs have settled. Verified at WIDTH = 8.
 // -----------------------------------------------------------------------------
 module alu_cov (
@@ -44,7 +44,7 @@ module alu_cov (
   alu_cg cg = new();
 
   always @(a or b or op) begin
-    #1;
+    #0.5;
     if (!$isunknown({a, b, op, result, carry, zero, overflow}))
       cg.sample(op, a, b, carry, zero, overflow);
   end
